@@ -80,7 +80,7 @@ async def analyze_request(payload: AnalyzeRequest):
         ) from exc
 
 
-# Serve built React frontend if present (enables single-service Render deployment)
+# Serve built React frontend if present; otherwise return API status on "/" for Render health checks
 _frontend_dist = _root_dir / "frontend" / "dist"
 if _frontend_dist.is_dir():
     _assets_dir = _frontend_dist / "assets"
@@ -93,6 +93,10 @@ if _frontend_dist.is_dir():
         if full_path and candidate.is_file():
             return FileResponse(str(candidate))
         return FileResponse(str(_frontend_dist / "index.html"))
+else:
+    @app.api_route("/", methods=["GET", "HEAD"])
+    def root_health():
+        return {"status": "ok", "service": "BriefReady API"}
 
 
 if __name__ == "__main__":
