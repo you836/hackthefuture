@@ -1,0 +1,128 @@
+.glass-icons {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--glass-icons-columns, 3), var(--glass-icons-size, 82px));
+  column-gap: var(--glass-icons-gap, 48px);
+  row-gap: var(--glass-icons-row-gap, 48px);
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+}
+
+.glass-icons-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glass-icons-canvas {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.glass-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--glass-icons-size, 82px);
+  height: var(--glass-icons-size, 82px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.glass-icon-plate {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--glass-icons-radius, 22px);
+  transform-origin: center;
+  z-index: 1;
+  box-shadow: 0 10px 24px -10px var(--glass-icons-drop, rgba(0, 0, 0, 0.35));
+}
+
+.glass-icon-plate--tilt {
+  transform-origin: 100% 100%;
+}
+
+.glass-icon-plate--circle {
+  inset: 9%;
+  border-radius: 9999px;
+}
+
+.glass-icon-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--glass-icons-radius, 22px);
+  background: var(--glass-icons-tint, rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 0 0 1px var(--glass-icons-edge, rgba(255, 255, 255, 0.16));
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.glass-icon-shade,
+.glass-icon-shine {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+.glass-icon-shade {
+  opacity: var(--glass-icons-shade, 0.3);
+}
+
+.glass-icon-shine {
+  opacity: var(--glass-icons-shine, 0.85);
+}
+
+.glass-icon-face {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--glass-icons-ink, #ffffff);
+  pointer-events: none;
+}
+
+.glass-icon-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 4px var(--glass-icons-glyph-shadow, rgba(0, 0, 0, 0.25)));
+}
+
+.glass-icon-label {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--glass-icons-label, rgba(24, 24, 27, 0.78));
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.glass-icons--labels-hover .glass-icon-label {
+  opacity: 0;
+  transform: translate(-50%, 3px);
+}
+
+.glass-icons--labels-hover .glass-icon:hover .glass-icon-label,
+.glass-icons--labels-hover .glass-icon:focus-visible .glass-icon-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

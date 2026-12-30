@@ -1,0 +1,40 @@
+.echo-text {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.echo-text__echo {
+  grid-area: 1 / 1;
+  will-change: transform, opacity;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.echo-text__echo--front {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.echo-text__echo--outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+.echo-text__bursts {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.echo-text__bursts > * {
+  grid-area: 1 / 1;
+}
