@@ -43,6 +43,8 @@ export const DEFAULT_MODELS: ModelOption[] = [
   },
 ];
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 export async function fetchAvailableModels(): Promise<{
   models: ModelOption[];
   defaultModel: string;
@@ -51,7 +53,7 @@ export async function fetchAvailableModels(): Promise<{
   try {
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 3500);
-    const res = await fetch('/api/models', { signal: controller.signal });
+    const res = await fetch(`${API_BASE}/api/models`, { signal: controller.signal });
     window.clearTimeout(timeoutId);
     if (res.ok) {
       const data = (await res.json()) as {
@@ -343,7 +345,7 @@ export async function analyzeClientRequest(
   try {
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 30000);
-    const response = await fetch('/api/analyze', {
+    const response = await fetch(`${API_BASE}/api/analyze`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ raw_request: rawRequest.trim(), model }),

@@ -3,13 +3,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from analyzer import AVAILABLE_MODELS, analyze_with_llm_if_configured, get_groq_api_key
 from schemas import AnalysisResponse, AnalyzeRequest
 
 # Load .env from both backend/ and project root (if present)
 _backend_dir = Path(__file__).resolve().parent
-load_dotenv(_backend_dir.parent / ".env")
+_root_dir = _backend_dir.parent
+load_dotenv(_root_dir / ".env")
 load_dotenv(_backend_dir / ".env")
 
 app = FastAPI(
@@ -20,13 +23,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -45,7 +43,7 @@ def health_check():
     elif gemini_key:
         provider = f"Gemini ({os.getenv('GEMINI_MODEL', 'gemini-2.0-flash')})"
     else:
-        provider = "Deterministic Evidence Engine"
+        provider = "Local Engine"
 
     return {
         "status": "ok",
@@ -80,3 +78,25 @@ async def analyze_request(payload: AnalyzeRequest):
             status_code=500,
             detail="BriefReady encountered an unexpected error while analyzing the request. Please try again.",
         ) from exc
+
+
+# Serve built React frontend if present (enables single-service Render deployment)
+_frontend_dist = _root_dir / "frontend" / "dist"
+if _frontend_dist.is_dir():
+    _assets_dir = _frontend_dist / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_spa(full_path: str):
+        candidate = _frontend_dist / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(str(candidate))
+        return FileResponse(str(_frontend_dist / "index.html"))
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("main:app", host="0.0.0.0", port=port)
